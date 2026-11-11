@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Application Letter Helper</title>
+<style>
+  :root{
+    --bg:#FBF5E6; --card:#FFFDF7; --ink:#1f2933; --muted:#4a5560;
+    --accent:#1d5c7a; --accent-ink:#ffffff; --line:#c9c2ad; --soft:#efe7cf; --lh:1.7;
+  }
+  [data-theme="blue"]{--bg:#e6f0f7; --card:#f7fbfe; --line:#b4c8d6; --soft:#d6e6f1;}
+  [data-theme="green"]{--bg:#e7f2e4; --card:#f8fcf6; --line:#b8cdb3; --soft:#d5e7d0;}
+  [data-theme="white"]{--bg:#ffffff; --card:#ffffff; --line:#b5b5b5; --soft:#ececec;}
+
+  html{font-size:20px;}
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:Verdana, Tahoma, "Trebuchet MS", Arial, sans-serif;
+    line-height:var(--lh); letter-spacing:.02em; word-spacing:.1em; text-align:left;
+  }
+  main{max-width:40rem; margin:0 auto; padding:1rem;}
+  h1{font-size:1.1rem; margin:.2rem 0 .6rem; font-weight:700;}
+  h2{font-size:1.5rem; margin:0 0 .6rem; line-height:1.3;}
+  h3{font-size:1.1rem; margin:1.6rem 0 .2rem;}
+  p{margin:0 0 .8rem;}
+  em,i{font-style:normal;}
+
+  .card{background:var(--card); border:2px solid var(--line); border-radius:.8rem; padding:1.25rem;}
+  .hint{color:var(--muted); font-size:.85rem; margin:0 0 .35rem;}
+  label{display:block; font-weight:700; margin:1.1rem 0 .25rem;}
+  input[type=text], input[type=email], input[type=tel], select, textarea{
+    width:100%; font:inherit; letter-spacing:inherit; word-spacing:inherit; color:var(--ink);
+    background:#fff; border:2px solid #6b7580; border-radius:.5rem; padding:.55rem .75rem;
+  }
+  textarea{min-height:9rem; line-height:inherit; resize:vertical;}
+  :focus-visible{outline:4px solid #0b57d0; outline-offset:2px;}
+
+  button{
+    font:inherit; letter-spacing:inherit; min-height:2.7rem; padding:.45rem 1.1rem;
+    border-radius:.6rem; border:2px solid var(--accent); cursor:pointer;
+  }
+  .primary{background:var(--accent); color:var(--accent-ink);}
+  .secondary{background:transparent; color:var(--accent);}
+  .small{min-height:2.3rem; font-size:.85rem; padding:.2rem .8rem;}
+  .big{font-size:1.1rem; padding:.6rem 1.6rem;}
+  .link{background:none; border:none; color:#0b4f9c; text-decoration:underline; padding:0 .2rem; min-height:0; font-size:inherit;}
+
+  .chips{display:flex; flex-wrap:wrap; gap:.4rem; margin:.3rem 0 .8rem;}
+  .chip{
+    background:var(--soft); color:var(--ink); border:1px solid var(--line);
+    font-size:.82rem; min-height:2.3rem; text-align:left; padding:.25rem .7rem; line-height:1.4;
+  }
+  .chip.word{border-radius:2rem;}
+  .chip:hover{border-color:var(--accent);}
+  .row{display:flex; justify-content:space-between; align-items:center; gap:.5rem; flex-wrap:wrap; margin-top:.4rem;}
+  .count{color:var(--muted); font-size:.82rem;}
+  details{margin-top:.6rem;}
+  summary{cursor:pointer; font-weight:700; padding:.3rem 0;}
+  .check{display:flex; gap:.7rem; align-items:flex-start; font-weight:400; margin:.55rem 0;}
+  .check input{width:1.4rem; height:1.4rem; margin-top:.3rem; flex:none;}
+  .box{background:var(--soft); border-radius:.6rem; padding:.7rem 1rem; margin:.8rem 0;}
+  .box p:last-child{margin-bottom:0;}
+  ol.parts{padding-left:1.4rem; margin:.4rem 0 1rem;}
+  ol.parts li{margin:.2rem 0;}
+
+  .step{display:none;}
+  .step.active{display:block;}
+  .nav{display:flex; justify-content:space-between; gap:.6rem; margin-top:1.1rem; flex-wrap:wrap;}
+  .progress{margin:.2rem 0 .9rem;}
+  .progress .txt{font-weight:700; font-size:.9rem; margin-bottom:.25rem;}
+  .bar{height:.7rem; background:var(--soft); border-radius:1rem; overflow:hidden; border:1px solid var(--line);}
+  .fill{height:100%; background:var(--accent); width:0; transition:width .25s;}
+
+  .settings{margin:0 0 .8rem;}
+  .settings summary{font-weight:400; font-size:.85rem; color:var(--muted);}
+  .settings .panel{background:var(--card); border:2px solid var(--line); border-radius:.6rem; padding:.6rem .9rem; margin-top:.3rem;}
+  .settings .grp{display:flex; flex-wrap:wrap; gap:.4rem; align-items:center; margin:.4rem 0;}
+  .settings .grp span{font-size:.85rem; min-width:7rem;}
+  .swatch{color:#1f2933; font-size:.8rem; min-height:2.3rem; padding:.1rem .7rem; border:2px solid #6b7580;}
+
+  #letter{
+    background:#fff; color:#000; border:2px solid var(--line); border-radius:.6rem; padding:1.4rem;
+    font-size:.9rem;
+  }
+  #letter .part{margin:0 0 1.2rem;}
+  #letter .sender{text-align:center;}
+  #letter .txt{white-space:pre-wrap;}
+  #letter .b{font-weight:700;}
+  #letter.labels .part{border-left:4px solid #9cc3d6; padding-left:.7rem;}
+  .plabel{font-size:.72rem; font-weight:700; color:#1d5c7a; margin-bottom:.1rem;}
+  .gap{background:#fff3c4; padding:.2rem .5rem; border-radius:.3rem; font-size:.85rem;}
+  .actions{display:flex; flex-wrap:wrap; gap:.5rem; margin:.9rem 0;}
+
+  @media print{
+    .no-print{display:none !important;}
+    body{background:#fff;}
+    main{padding:0; max-width:none;}
+    .card{border:none; padding:0;}
+    #letter{border:none; padding:0; font-size:12pt;}
+    .gap,.plabel{display:none !important;}
+    #letter.labels .part{border-left:none; padding-left:0;}
+  }
+</style>
+</head>
+<body>
+<main>
+
+  <h1 class="no-print">Application Letter Helper</h1>
+
+  <details class="settings no-print">
+    <summary>Reading settings</summary>
+    <div class="panel">
+      <div class="grp"><span>Text size</span>
+        <button type="button" class="secondary small" id="fsDown" aria-label="Smaller text">A −</button>
+        <button type="button" class="secondary small" id="fsUp" aria-label="Bigger text">A +</button>
+      </div>
+      <div class="grp"><span>Background</span>
+        <button type="button" class="swatch" data-theme-btn="cream" style="background:#FBF5E6">Cream</button>
+        <button type="button" class="swatch" data-theme-btn="blue" style="background:#e6f0f7">Blue</button>
+        <button type="button" class="swatch" data-theme-btn="green" style="background:#e7f2e4">Green</button>
+        <button type="button" class="swatch" data-theme-btn="white" style="background:#ffffff">White</button>
+      </div>
+      <div class="grp"><span>Line space</span>
+        <button type="button" class="secondary small" data-lh="1.7">Normal</button>
+        <button type="button" class="secondary small" data-lh="2.1">Wide</button>
+      </div>
+    </div>
+  </details>
+
+  <div class="progress no-print" id="progress" hidden>
+    <div class="txt" id="plabel"></div>
+    <div class="bar"><div class="fill" id="fill"></div></div>
+  </div>
+
+  <!-- STEP 0 -->
+  <section class="step" data-step="0">
+    <div class="card">
+      <h2 tabindex="-1">Write a job application</h2>
+      <p>You will write a letter in 9 small steps.</p>
+      <p>Some parts have help. Some parts you write yourself.</p>
+      <p>Your letter will have:</p>
+      <ol class="parts">
+        <li>Addresses and date</li>
+        <li>Opening</li>
+        <li>About me</li>
+        <li>Why I fit the job</li>
+        <li>Interests</li>
+        <li>Closing</li>
+      </ol>
+      <p>Do not worry about spelling now. Write first. Check at the end.</p>
+      <p class="hint">Your work is saved in this browser.</p>
+      <button type="button" class="primary big" data-next>Start</button>
+    </div>
+  </section>
+
+  <!-- STEP 1 -->
+  <section class="step" data-step="1">
+    <div class="card">
+      <h2 tabindex="-1">The job</h2>
+      <p class="hint">Look at your job ad.</p>
+
+      <label for="position">What is the job?</label>
+      <input type="text" id="position" data-key="position" placeholder="for example: farm worker" autocomplete="off">
+
+      <label for="company">Who is the company?</label>
+      <input type="text" id="company" data-key="company" placeholder="for example: Chandler &amp; Dunn Ltd" autocomplete="off">
+
+      <label for="adSource">Where did you see the ad?</label>
+      <input type="text" id="adSource" data-key="adSource" placeholder="for example: the International Herald Tribune" autocomplete="off">
+
+      <label for="adDate">When did you see it?</label>
+      <input type="text" id="adDate" data-key="adDate" placeholder="for example: Friday 15 May" autocomplete="off">
+
+      <h3>What does the ad want?</h3>
+      <p class="hint">Read the ad again. Write 3 things they want.</p>
+      <label for="req1">Wanted 1</label>
+      <input type="text" id="req1" data-key="req1" placeholder="for example: can work outside" autocomplete="off">
+      <label for="req2">Wanted 2</label>
+      <input type="text" id="req2" data-key="req2" autocomplete="off">
+      <label for="req3">Wanted 3</label>
+      <input type="text" id="req3" data-key="req3" autocomplete="off">
+    </div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="step" data-step="2">
+    <div class="card">
+      <h2 tabindex="-1">About you</h2>
+      <p class="hint">This goes at the top of your letter.</p>
+
+      <label for="name">Your full name</label>
+      <input type="text" id="name" data-key="name" autocomplete="name">
+
+      <label for="street">Street and number</label>
+      <input type="text" id="street" data-key="street" autocomplete="street-address">
+
+      <label for="town">Postcode and town</label>
+      <input type="text" id="town" data-key="town" autocomplete="off">
+
+      <label for="country">Country</label>
+      <input type="text" id="country" data-key="country" placeholder="Norway" autocomplete="country-name">
+
+      <label for="phone">Phone (optional)</label>
+      <input type="tel" id="phone" data-key="phone" autocomplete="tel">
+
+      <label for="email">E-mail</label>
+      <input type="email" id="email" data-key="email" autocomplete="email">
+
+      <label for="age">Your age (optional)</label>
+      <input type="text" id="age" data-key="age" inputmode="numeric" autocomplete="off">
+
+      <label for="nationality">Your nationality (optional)</label>
+      <input type="text" id="nationality" data-key="nationality" placeholder="for example: Norwegian" autocomplete="off">
+    </div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="step" data-step="3">
+    <div class="card">
+      <h2 tabindex="-1">Who gets the letter?</h2>
+      <p class="hint" id="companyNote"></p>
+
+      <p><strong>Do you know the name of the person?</strong></p>
+      <label class="check"><input type="radio" name="knowName" value="yes" data-key="knowName"> Yes, I know the name</label>
+      <label class="check"><input type="radio" name="knowName" value="no" data-key="knowName"> No, I do not know</label>
+
+      <div id="nameFields" hidden>
+        <label for="title">Mr., Ms. or Dr.?</label>
+        <select id="title" data-key="title">
+          <option value="Mr.">Mr.</option>
+          <option value="Ms.">Ms.</option>
+          <option value="Dr.">Dr.</option>
+        </select>
+        <label for="rName">Full name</label>
+        <input type="text" id="rName" data-key="rName" placeholder="for example: Pierre Duval" autocomplete="off">
+      </div>
+      <div class="box" id="noNameNote" hidden>
+        <p>We will write <strong>Dear Sir or Madam</strong>.</p>
+        <p>We will end with <strong>Yours faithfully</strong>.</p>
+      </div>
+
+      <label for="rStreet">Company street and number</label>
+      <input type="text" id="rStreet" data-key="rStreet" autocomplete="off">
+
+      <label for="rTown">Postcode and town</label>
+      <input type="text" id="rTown" data-key="rTown" autocomplete="off">
+
+      <label for="rCountry">Country</label>
+      <input type="text" id="rCountry" data-key="rCountry" autocomplete="off">
+
+      <label for="date">Date of your letter</label>
+      <input type="text" id="date" data-key="date" autocomplete="off">
+    </div>
+  </section>
+
+  <!-- STEP 4 -->
+  <section class="step" data-step="4">
+    <div class="card">
+      <h2 tabindex="-1">Opening</h2>
+      <p>Say where you saw the ad. Say what job you want.</p>
+      <p class="hint">We made a first sentence for you. You can change it.</p>
+
+      <div class="hint">Sentence starters. Click one, then write over the ___ .</div>
+      <div class="chips starters" data-for="p1"></div>
+
+      <label for="p1">Your opening</label>
+      <textarea id="p1" data-key="p1" rows="6" spellcheck="true" lang="en-GB"></textarea>
+      <div class="row"><span class="count" data-count-for="p1"></span><button type="button" class="secondary small listen" data-target="p1">▶ Listen</button></div>
+
+      <details><summary>Word help</summary><div class="chips words" data-for="p1"></div></details>
+    </div>
+  </section>
+
+  <!-- STEP 5 -->
+  <section class="step" data-step="5">
+    <div class="card">
+      <h2 tabindex="-1">About me</h2>
+      <p>Tell them who you are. Tell them why you want this job.</p>
+      <p class="hint">Aim for 3 to 5 sentences.</p>
+
+      <div class="hint">Sentence starters. Click one, then write over the ___ .</div>
+      <div class="chips starters" data-for="p2"></div>
+
+      <label for="p2">Your paragraph</label>
+      <textarea id="p2" data-key="p2" rows="8" spellcheck="true" lang="en-GB"></textarea>
+      <div class="row"><span class="count" data-count-for="p2"></span><button type="button" class="secondary small listen" data-target="p2">▶ Listen</button></div>
+
+      <details><summary>Word help</summary><div class="chips words" data-for="p2"></div></details>
+    </div>
+  </section>
+
+  <!-- STEP 6 -->
+  <section class="step" data-step="6">
+    <div class="card">
+      <h2 tabindex="-1">Why you fit the job</h2>
+      <p>Show how you match what they want. Use real examples from your life.</p>
+
+      <div class="box" id="reqBox" hidden>
+        <p><strong>The ad wants:</strong></p>
+        <div id="reqList"></div>
+      </div>
+
+      <div class="hint">Sentence starters. Click one, then write over the ___ .</div>
+      <div class="chips starters" data-for="p3"></div>
+
+      <label for="p3">Your paragraph</label>
+      <textarea id="p3" data-key="p3" rows="9" spellcheck="true" lang="en-GB"></textarea>
+      <div class="row"><span class="count" data-count-for="p3"></span><button type="button" class="secondary small listen" data-target="p3">▶ Listen</button></div>
+
+      <details><summary>Word help</summary><div class="chips words" data-for="p3"></div></details>
+    </div>
+  </section>
+
+  <!-- STEP 7 -->
+  <section class="step" data-step="7">
+    <div class="card">
+      <h2 tabindex="-1">Interests</h2>
+      <p>Tell them about school, free time and other work.</p>
+      <p class="hint">This part is optional. Skip it if you have nothing to add.</p>
+
+      <div class="hint">Sentence starters. Click one, then write over the ___ .</div>
+      <div class="chips starters" data-for="p4"></div>
+
+      <label for="p4">Your paragraph</label>
+      <textarea id="p4" data-key="p4" rows="7" spellcheck="true" lang="en-GB"></textarea>
+      <div class="row"><span class="count" data-count-for="p4"></span><button type="button" class="secondary small listen" data-target="p4">▶ Listen</button></div>
+
+      <details><summary>Word help</summary><div class="chips words" data-for="p4"></div></details>
+    </div>
+  </section>
+
+  <!-- STEP 8 -->
+  <section class="step" data-step="8">
+    <div class="card">
+      <h2 tabindex="-1">Closing</h2>
+
+      <h3 style="margin-top:.4rem">What do you send with the letter?</h3>
+      <label class="check"><input type="checkbox" data-key="encl_cv"> CV</label>
+      <label class="check"><input type="checkbox" data-key="encl_rec"> Letter of recommendation</label>
+      <label class="check"><input type="checkbox" data-key="encl_cert"> Certificates</label>
+      <label for="encl_other">Something else (optional)</label>
+      <input type="text" id="encl_other" data-key="encl_other" autocomplete="off">
+
+      <h3>Closing sentences</h3>
+      <p class="hint">Tick the ones you want.</p>
+      <label class="check"><input type="checkbox" data-key="c1"> Please feel free to call me if there is anything more you would like to know.</label>
+      <label class="check"><input type="checkbox" data-key="c2"> I would be happy to come to an interview.</label>
+
+      <label for="p5">Your own closing sentence (optional)</label>
+      <div class="chips starters" data-for="p5"></div>
+      <textarea id="p5" data-key="p5" rows="3" spellcheck="true" lang="en-GB"></textarea>
+      <div class="row"><span class="count" data-count-for="p5"></span><button type="button" class="secondary small listen" data-target="p5">▶ Listen</button></div>
+      <details><summary>Word help</summary><div class="chips words" data-for="p5"></div></details>
+
+      <div class="box">
+        <p>We always end with:</p>
+        <p><strong>I look forward to hearing from you.</strong></p>
+        <p class="hint">After "look forward to" we use the -ing form: hearing.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 9 -->
+  <section class="step" data-step="9">
+    <div class="card">
+      <h2 tabindex="-1" class="no-print">Check your letter</h2>
+
+      <label class="check no-print"><input type="checkbox" data-key="labels"> Show the parts of the letter</label>
+
+      <div id="letter"></div>
+
+      <div class="actions no-print">
+        <button type="button" class="secondary listen" data-target="#letter">▶ Listen</button>
+        <button type="button" class="primary" id="printBtn">Print</button>
+        <button type="button" class="secondary" id="copyBtn">Copy text</button>
+        <button type="button" class="secondary" id="dlBtn">Download .txt</button>
+      </div>
+      <p class="hint no-print" id="actionMsg" role="status"></p>
+
+      <div class="no-print">
+        <h3>My check</h3>
+        <label class="check"><input type="checkbox" data-key="chk1"> I read my letter out loud (or used Listen).</label>
+        <label class="check"><input type="checkbox" data-key="chk2"> My style is formal and polite.</label>
+        <label class="check"><input type="checkbox" data-key="chk3"> I used examples, not only big words.</label>
+        <label class="check"><input type="checkbox" data-key="chk4"> I checked my spelling.</label>
+        <label class="check"><input type="checkbox" data-key="chk5"> The ad said what they want. My letter answers it.</label>
+
+        <p style="margin-top:1.4rem"><button type="button" class="secondary small" id="resetBtn">Start over</button></p>
+      </div>
+    </div>
+  </section>
+
+  <div class="nav no-print" id="nav" hidden>
+    <button type="button" class="secondary" id="back">Back</button>
+    <button type="button" class="primary" id="next">Next</button>
+  </div>
+
+  <noscript><p>This page needs JavaScript.</p></noscript>
+</main>
+
+<script>
+(function(){
+  'use strict';
+  var KEY='applicationLetterHelper.v1', SKEY='applicationLetterHelper.settings.v1';
+  var TITLES=['Welcome','The job','About you','Who gets the letter?','Opening','About me','Why you fit','Interests','Closing','Check your letter'];
+  var LAST=9;
+  var C1='Please feel free to call me if there is anything more you would like to know.';
+  var C2='I would be happy to come to an interview.';
+  var C3='I look forward to hearing from you.';
+
+  var STARTERS={
+    p1:['I have read your advertisement in {adSource} and I would like to apply for the position of {position}.',
+        'I can give the following information about myself.'],
+    p2:['I am a {age}-year-old {nationality} student.',
+        'I am studying ___ at ___ school.',
+        'Your ad caught my attention because ___.',
+        'I am very interested in ___.',
+        'I would like to work as {position} because ___.',
+        'This is a good chance for me to ___.'],
+    p3:['I have worked as ___ at ___.',
+        'I am good at ___.',
+        'I am a reliable person. For example, ___.',
+        'I enjoy working with ___.',
+        'My ___ can tell you more about me.'],
+    p4:['I go to ___ school, where I study ___.',
+        'In my free time I ___.',
+        'I speak ___ and ___.',
+        'I have also done ___.'],
+    p5:['I would be happy to ___.','Thank you for your time.']
+  };
+  var WORDS={
+    p1:['advertisement','apply','position','vacant','interested'],
+    p2:['interested','motivated','curious','hard-working','friendly','learn','improve','opportunity'],
+    p3:['reliable','responsible','on time','teamwork','careful','practical','experience','skills','trained','helped','customers','animals','machines'],
+    p4:['hobbies','sport','music','volunteer','summer job','speak','fluent'],
+    p5:['interview','contact','available','qualifications']
+  };
+
+  var S={}, set={fs:20,theme:'cream',lh:1.7,step:0}, step=0, speakingBtn=null;
+
+  function load(k){ try{ return JSON.parse(localStorage.getItem(k)||'{}')||{}; }catch(e){ return {}; } }
+  function save(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+  function $(s,r){ return (r||document).querySelector(s); }
+  function $$(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
+  function v(k){ return (S[k]==null?'':String(S[k])).trim(); }
+  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function resolve(t){ return t.replace(/\{(\w+)\}/g,function(m,k){ return v(k)||'___'; }); }
+
+  /* ---------- settings ---------- */
+  function applySettings(){
+    document.documentElement.style.fontSize=set.fs+'px';
+    document.documentElement.setAttribute('data-theme',set.theme);
+    document.documentElement.style.setProperty('--lh',set.lh);
+    save(SKEY,set);
+  }
+  $('#fsDown').onclick=function(){ set.fs=Math.max(16,set.fs-2); applySettings(); };
+  $('#fsUp').onclick=function(){ set.fs=Math.min(28,set.fs+2); applySettings(); };
+  $$('[data-theme-btn]').forEach(function(b){ b.onclick=function(){ set.theme=b.dataset.themeBtn; applySettings(); }; });
+  $$('[data-lh]').forEach(function(b){ b.onclick=function(){ set.lh=parseFloat(b.dataset.lh); applySettings(); }; });
+
+  /* ---------- binding inputs ---------- */
+  function bind(){
+    $$('[data-key]').forEach(function(el){
+      var k=el.dataset.key;
+      if(el.type==='checkbox'){ el.checked=!!S[k]; }
+      else if(el.type==='radio'){ el.checked=(S[k]===el.value); }
+      else if(S[k]!=null){ el.value=S[k]; }
+      el.addEventListener(el.type==='text'||el.tagName==='TEXTAREA'||el.type==='email'||el.type==='tel'?'input':'change',function(){
+        if(el.type==='checkbox') S[k]=el.checked;
+        else if(el.type==='radio'){ if(el.checked) S[k]=el.value; }
+        else S[k]=el.value;
+        if(k==='p1') S.p1Touched=true;
+        save(KEY,S);
+        updateCounts();
+        if(k==='knowName') conditional();
+        if(step===LAST) renderLetter();
+      });
+    });
+  }
+  function updateCounts(){
+    $$('[data-count-for]').forEach(function(c){
+      var t=(S[c.dataset.countFor]||'').trim();
+      var n=t?t.split(/\s+/).length:0;
+      c.textContent='Words: '+n;
+    });
+  }
+  function conditional(){
+    $('#nameFields').hidden=(S.knowName!=='yes');
+    $('#noNameNote').hidden=(S.knowName!=='no');
+  }
+
+  /* ---------- chips ---------- */
+  function renderChips(){
+    $$('.starters').forEach(function(box){
+      var id=box.dataset.for, list=(STARTERS[id]||[]).slice();
+      if(id==='p3'){
+        var r=['req1','req2','req3'].map(v).filter(Boolean).map(function(x){ return 'The ad asks for '+x+'. I have ___.'; });
+        list=r.concat(list);
+      }
+      box.innerHTML='';
+      list.forEach(function(t){
+        var b=document.createElement('button');
+        b.type='button'; b.className='chip starter'; b.dataset.tpl=t; b.dataset.id=id;
+        b.textContent=resolve(t); box.appendChild(b);
+      });
+    });
+    $$('.words').forEach(function(box){
+      var id=box.dataset.for; box.innerHTML='';
+      (WORDS[id]||[]).forEach(function(w){
+        var b=document.createElement('button');
+        b.type='button'; b.className='chip word'; b.dataset.w=w; b.dataset.id=id;
+        b.textContent=w; box.appendChild(b);
+      });
+    });
+  }
+  function insertText(id,text,selectBlank){
+    var t=document.getElementById(id); if(!t) return;
+    var val=t.value;
+    if(val && !/\s$/.test(val)) val+=' ';
+    var start=val.length;
+    val+=text;
+    t.value=val; S[t.dataset.key]=val;
+    if(id==='p1') S.p1Touched=true;
+    save(KEY,S); updateCounts();
+    t.focus();
+    var idx=selectBlank?text.indexOf('___'):-1;
+    if(idx>=0) t.setSelectionRange(start+idx,start+idx+3);
+    else t.setSelectionRange(val.length,val.length);
+  }
+  document.addEventListener('click',function(e){
+    var c=e.target.closest('.chip');
+    if(c){
+      if(c.classList.contains('starter')) insertText(c.dataset.id,resolve(c.dataset.tpl),true);
+      else insertText(c.dataset.id,c.dataset.w+' ',false);
+      return;
+    }
+    var g=e.target.closest('[data-goto]');
+    if(g){ show(parseInt(g.dataset.goto,10)); return; }
+    var n=e.target.closest('[data-next]');
+    if(n){ show(step+1); return; }
+  });
+
+  /* ---------- listen ---------- */
+  function stopSpeak(){
+    if('speechSynthesis' in window) window.speechSynthesis.cancel();
+    if(speakingBtn){ speakingBtn.textContent='▶ Listen'; speakingBtn=null; }
+  }
+  function speak(text,btn){
+    if(!('speechSynthesis' in window)){ btn.textContent='Not supported here'; return; }
+    var was=(speakingBtn===btn);
+    stopSpeak();
+    if(was||!text.trim()) return;
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang='en-GB'; u.rate=0.85;
+    u.onend=u.onerror=function(){ if(speakingBtn===btn){ speakingBtn=null; btn.textContent='▶ Listen'; } };
+    speakingBtn=btn; btn.textContent='■ Stop';
+    window.speechSynthesis.speak(u);
+  }
+  $$('.listen').forEach(function(b){
+    b.onclick=function(){
+      var t=b.dataset.target;
+      var text=(t==='#letter')?plainText():(document.getElementById(t).value||'');
+      speak(text,b);
+    };
+  });
+
+  /* ---------- letter ---------- */
+  function parts(){
+    var P=[], known=(S.knowName==='yes' && v('rName'));
+    var sender=[v('name'),v('street'),v('town'),v('country'),v('phone')&&('Tel: '+v('phone')),v('email')&&('E-mail: '+v('email'))].filter(Boolean);
+    P.push({label:'Your address',lines:sender,gap:2,cls:'sender'});
+    P.push({label:'Date',lines:[v('date')],gap:3});
+    P.push({label:'Who you write to',lines:[known?v('rName'):'',v('company'),v('rStreet'),v('rTown'),v('rCountry')],gap:3});
+    P.push({label:'Salutation',lines:[known?('Dear '+(v('title')||'Mr.')+' '+v('rName').split(/\s+/).pop()):'Dear Sir or Madam']});
+    P.push({label:'Subject',lines:[v('position')?('Application for Position as '+v('position')):''],gap:1,bold:true});
+    P.push({label:'Opening',lines:[v('p1')],gap:4});
+    P.push({label:'About me',lines:[v('p2')],gap:5});
+    P.push({label:'Why I fit the job',lines:[v('p3')],gap:6});
+    P.push({label:'Interests',lines:[v('p4')]});
+    var cl=[v('p5'),S.c1?C1:'',S.c2?C2:'',C3].filter(Boolean).join(' ');
+    P.push({label:'Closing',lines:[cl]});
+    P.push({label:'Ending',lines:[known?'Yours sincerely':'Yours faithfully']});
+    P.push({label:'Signature',lines:[v('name')],gap:2});
+    var items=[S.encl_cv?'CV':'',S.encl_rec?'Letter of recommendation':'',S.encl_cert?'Certificates':'',v('encl_other')].filter(Boolean);
+    if(items.length) P.push({label:'Enclosure',lines:['Enclosure'+(items.length>1?'s':'')+': '+items.join(', ')]});
+    return P;
+  }
+  function textOf(p){ return p.lines.filter(Boolean).join('\n'); }
+  function plainText(){
+    return parts().map(textOf).filter(Boolean).join('\n\n');
+  }
+  function renderLetter(){
+    var el=$('#letter'), labels=!!S.labels;
+    el.classList.toggle('labels',labels);
+    el.innerHTML=parts().map(function(p){
+      var t=textOf(p), body;
+      if(!t){
+        if(p.gap===undefined) return '';
+        body='<span class="gap">Missing. <button type="button" class="link" data-goto="'+p.gap+'">Go to step '+p.gap+'</button></span>';
+      } else {
+        body='<div class="txt'+(p.bold?' b':'')+'">'+esc(t)+'</div>';
+      }
+      return '<div class="part '+(p.cls||'')+'">'+(labels?'<div class="plabel">'+p.label+'</div>':'')+body+'</div>';
+    }).join('');
+  }
+  function msg(t){ var m=$('#actionMsg'); m.textContent=t; setTimeout(function(){ if(m.textContent===t) m.textContent=''; },3000); }
+  $('#printBtn').onclick=function(){ window.print(); };
+  $('#copyBtn').onclick=function(){
+    var t=plainText();
+    function fallback(){
+      var ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); msg('Copied.'); }catch(e){ msg('Could not copy.'); }
+      document.body.removeChild(ta);
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(function(){ msg('Copied.'); },fallback);
+    } else fallback();
+  };
+  $('#dlBtn').onclick=function(){
+    var blob=new Blob([plainText()],{type:'text/plain;charset=utf-8'});
+    var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='application-letter.txt';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); },1000);
+    msg('Downloaded.');
+  };
+  var resetArmed=false;
+  $('#resetBtn').onclick=function(){
+    var b=$('#resetBtn');
+    if(!resetArmed){ resetArmed=true; b.textContent='Click again to delete everything'; setTimeout(function(){ resetArmed=false; b.textContent='Start over'; },4000); return; }
+    try{ localStorage.removeItem(KEY); }catch(e){}
+    location.reload();
+  };
+
+  /* ---------- navigation ---------- */
+  function prepare(n){
+    renderChips();
+    updateCounts();
+    if(n===3){
+      var c=v('company');
+      $('#companyNote').textContent=c?('The letter goes to: '+c):'';
+      conditional();
+    }
+    if(n===4 && !v('p1') && !S.p1Touched){
+      var txt='I have read your advertisement'+(v('adSource')?' in '+v('adSource'):'')+(v('adDate')?', '+v('adDate'):'')+
+              ', and I would like to apply for the position of '+(v('position')||'___')+(v('company')?' at '+v('company'):'')+'.';
+      var t=$('#p1'); t.value=txt; S.p1=txt; save(KEY,S); updateCounts();
+    }
+    if(n===6){
+      var reqs=['req1','req2','req3'].map(v).filter(Boolean);
+      $('#reqBox').hidden=!reqs.length;
+      $('#reqList').innerHTML=reqs.map(function(r,i){ return '<div>'+(i+1)+'. '+esc(r)+'</div>'; }).join('');
+    }
+    if(n===LAST) renderLetter();
+  }
+  function show(n){
+    n=Math.max(0,Math.min(LAST,n));
+    stopSpeak();
+    step=n; set.step=n; save(SKEY,set);
+    $$('.step').forEach(function(s){ s.classList.toggle('active',parseInt(s.dataset.step,10)===n); });
+    $('#progress').hidden=(n===0);
+    $('#nav').hidden=(n===0);
+    $('#plabel').textContent='Step '+n+' of '+LAST+': '+TITLES[n];
+    $('#fill').style.width=(n/LAST*100)+'%';
+    $('#back').hidden=false;
+    $('#next').hidden=(n===LAST);
+    $('#next').textContent=(n===LAST-1)?'See my letter':'Next';
+    prepare(n);
+    window.scrollTo(0,0);
+    var h=$('.step.active h2'); if(h && h.offsetParent!==null) h.focus({preventScroll:true});
+  }
+  $('#next').onclick=function(){ show(step+1); };
+  $('#back').onclick=function(){ show(step-1); };
+
+  /* ---------- start ---------- */
+  var saved=load(KEY), savedSet=load(SKEY);
+  S=saved;
+  for(var k in savedSet){ if(k in set) set[k]=savedSet[k]; }
+  if(S.date==null){
+    S.date=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+    save(KEY,S);
+  }
+  applySettings();
+  bind();
+  conditional();
+  show(typeof set.step==='number'?set.step:0);
+})();
+</script>
+</body>
+</html>
