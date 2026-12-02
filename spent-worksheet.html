@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spent – Worksheet</title>
+<style>
+  :root{
+    --scale:1;
+    --bg:#FBF6E9; --card:#FFFDF6; --line:#CDBF9F;
+    --ink:#1F2933; --muted:#3D4852;
+    --accent:#1E5F74; --accent-soft:#DCEBF1; --accent-ink:#FFFFFF;
+    --good:#14532D; --good-bg:#DDF2E3;
+    --bad:#7A1F1F; --bad-bg:#F8E1E1;
+  }
+  body[data-theme="blue"]  {--bg:#E6F0FA; --card:#F7FBFF; --line:#A9C3DD;}
+  body[data-theme="green"] {--bg:#E8F3E4; --card:#F8FCF6; --line:#B2CDA9;}
+  body[data-theme="peach"] {--bg:#FCEBDD; --card:#FFF9F4; --line:#E3BFA3;}
+  body[data-theme="white"] {--bg:#FFFFFF; --card:#FFFFFF; --line:#BFC5CB;}
+
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:Verdana, "Trebuchet MS", Tahoma, Arial, sans-serif;
+    font-size:calc(18px * var(--scale));
+    line-height:1.7; letter-spacing:.02em; word-spacing:.12em;
+    text-align:left;
+  }
+  .wrap{max-width:860px; margin:0 auto; padding:16px 16px 60px}
+  h1{font-size:1.9em; line-height:1.25; margin:.2em 0 .1em}
+  h2{font-size:1.4em; line-height:1.3; margin:1.4em 0 .4em}
+  h3{font-size:1.1em; line-height:1.4; margin:0 0 .4em}
+  p{margin:.4em 0 .8em; max-width:62ch}
+  .muted{color:var(--muted)}
+  .small{font-size:.88em}
+
+  /* focus */
+  :focus-visible{outline:4px solid #E08A00; outline-offset:2px}
+
+  /* header + settings */
+  .settings{
+    display:flex; flex-wrap:wrap; gap:10px 22px; align-items:center;
+    background:var(--card); border:2px solid var(--line); border-radius:14px;
+    padding:10px 14px; margin:12px 0 16px;
+  }
+  .settings .group{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+  .settings .lbl{font-weight:bold; font-size:.85em}
+  .btn{
+    font:inherit; letter-spacing:inherit; word-spacing:inherit;
+    min-height:44px; min-width:44px; padding:6px 14px;
+    background:#fff; color:var(--accent); border:2px solid var(--accent);
+    border-radius:10px; cursor:pointer;
+  }
+  .btn:hover{background:var(--accent-soft)}
+  .btn.primary{background:var(--accent); color:var(--accent-ink)}
+  .btn.primary:hover{background:#17495A}
+  .btn[aria-pressed="true"]{background:var(--accent); color:var(--accent-ink)}
+  .swatch{
+    width:44px; height:44px; border-radius:50%; border:3px solid #6b7280; cursor:pointer; padding:0;
+  }
+  .swatch[aria-pressed="true"]{border-color:#000; box-shadow:0 0 0 3px #fff, 0 0 0 6px #000}
+  .check{display:flex; align-items:center; gap:8px; cursor:pointer}
+  .check input{width:24px; height:24px}
+
+  /* tabs */
+  .tabs{display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 0; border-bottom:3px solid var(--accent)}
+  .tab{
+    font:inherit; letter-spacing:inherit; word-spacing:inherit; font-weight:bold;
+    padding:10px 16px; min-height:48px; cursor:pointer;
+    background:var(--card); color:var(--ink);
+    border:2px solid var(--line); border-bottom:none; border-radius:12px 12px 0 0;
+  }
+  .tab[aria-selected="true"]{background:var(--accent); color:var(--accent-ink); border-color:var(--accent)}
+  .tab .count{font-weight:normal; font-size:.8em; margin-left:6px}
+  .panel{padding-top:8px}
+  .panel[hidden]{display:none}
+
+  /* cards */
+  .card{
+    background:var(--card); border:2px solid var(--line); border-radius:14px;
+    padding:16px 18px; margin:16px 0;
+  }
+  .qhead{display:flex; gap:12px; align-items:flex-start}
+  .num{
+    flex:0 0 auto; min-width:2.2em; height:2.2em; border-radius:50%;
+    background:var(--accent); color:#fff; font-weight:bold;
+    display:flex; align-items:center; justify-content:center; padding:0 4px;
+  }
+  .qtext{font-weight:bold; margin:0; max-width:none}
+  .help{margin:.2em 0 .4em 0; color:var(--muted); font-size:.92em}
+  .optional{display:inline-block; background:var(--accent-soft); padding:0 10px; border-radius:8px; font-size:.82em; font-weight:normal; margin-left:6px}
+
+  textarea{
+    display:block; width:100%; min-height:7.5em; resize:vertical;
+    font:inherit; letter-spacing:inherit; word-spacing:inherit; line-height:1.7;
+    color:var(--ink); background:#fff;
+    border:2px solid #6b7280; border-radius:10px; padding:10px 12px; margin:10px 0 6px;
+  }
+  textarea:focus{border-color:var(--accent)}
+
+  .chiplabel{font-weight:bold; font-size:.85em; margin:10px 0 4px}
+  .chips{display:flex; flex-wrap:wrap; gap:8px}
+  .chip{
+    font:inherit; font-size:.92em; letter-spacing:inherit; word-spacing:inherit;
+    background:#fff; color:var(--ink); border:2px solid var(--accent); border-radius:999px;
+    padding:2px 14px; min-height:40px; cursor:pointer; text-align:left; line-height:1.3;
+    display:inline-flex; flex-direction:column; justify-content:center;
+  }
+  .chip:hover{background:var(--accent-soft)}
+  .chip .no{display:none; font-size:.8em; color:var(--muted)}
+  body.show-no .chip .no{display:block}
+  .chip.starter{background:var(--accent-soft); border-style:dashed}
+
+  /* definitions */
+  .defs{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+  @media (max-width:700px){.defs{grid-template-columns:1fr}}
+  .def{background:#fff; border:2px solid var(--line); border-radius:12px; padding:12px 14px}
+  .def h3{margin-bottom:.2em}
+  .def p{margin:.3em 0}
+  .tag{display:inline-block; background:var(--accent); color:#fff; border-radius:8px; padding:0 10px; font-size:.82em}
+
+  .sectionhead{
+    margin:30px 0 4px; padding:6px 0; border-bottom:3px solid var(--accent);
+    font-size:1.25em; font-weight:bold;
+  }
+  .note{background:var(--accent-soft); border-left:8px solid var(--accent); padding:10px 14px; border-radius:6px; margin:16px 0}
+  .note p{margin:.3em 0}
+
+  /* grammar */
+  .rule{background:#fff; border:2px solid var(--line); border-radius:12px; padding:12px 16px; margin:10px 0}
+  .ex{background:#fff; border-left:6px solid var(--accent); padding:6px 14px; margin:8px 0; border-radius:4px}
+  .ex p{margin:.15em 0}
+  table{border-collapse:collapse; width:100%; background:#fff; margin:10px 0 16px}
+  caption{text-align:left; font-weight:bold; padding:6px 0}
+  th,td{border:2px solid var(--line); padding:10px 12px; text-align:left; vertical-align:top}
+  th{background:var(--accent); color:#fff}
+  tbody tr:nth-child(even) td{background:#F3F0E6}
+  .tablewrap{overflow-x:auto}
+  b.end{color:#0B4A5E; background:#CDE6EE; padding:0; border-radius:3px; letter-spacing:0; word-spacing:0}
+
+  /* quiz */
+  .qs{font-size:1.05em; margin:.2em 0 .6em; max-width:none}
+  .blank{display:inline-block; min-width:4.5em; border-bottom:3px solid var(--ink); text-align:center; font-weight:bold}
+  .blank.filled{border-bottom-color:var(--good); color:var(--good)}
+  .opts{display:flex; flex-wrap:wrap; gap:10px}
+  .opt{
+    font:inherit; letter-spacing:inherit; word-spacing:inherit;
+    min-height:48px; padding:6px 18px; background:#fff; color:var(--ink);
+    border:2px solid var(--accent); border-radius:10px; cursor:pointer;
+  }
+  .opt:hover:not(:disabled){background:var(--accent-soft)}
+  .opt.wrong{background:var(--bad-bg); border-color:var(--bad); color:var(--bad); text-decoration:line-through}
+  .opt.right{background:var(--good-bg); border-color:var(--good); color:var(--good); font-weight:bold}
+  .opt:disabled{cursor:default}
+  .fb{margin:10px 0 0; padding:8px 12px; border-radius:8px; max-width:none}
+  .fb:empty{display:none}
+  .fb.ok{background:var(--good-bg); color:var(--good)}
+  .fb.no{background:var(--bad-bg); color:var(--bad)}
+  .score{
+    position:sticky; bottom:10px; background:var(--card); border:2px solid var(--accent);
+    border-radius:12px; padding:10px 16px; display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center;
+    margin-top:16px; font-weight:bold;
+  }
+
+  .savebar{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:12px 0}
+  .status{min-height:1.7em; font-weight:bold; color:var(--good)}
+  .namebox{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:8px 0 0}
+  .namebox input{
+    font:inherit; letter-spacing:inherit; min-height:44px; padding:4px 10px;
+    border:2px solid #6b7280; border-radius:10px; width:min(20em,100%);
+  }
+
+  #printView{display:none}
+  @media print{
+    @page{margin:18mm}
+    body{background:#fff; color:#000; font-size:12pt}
+    .wrap > *{display:none !important}
+    .wrap > #printView{display:block !important}
+    #printView h1{font-size:20pt; margin:0 0 4pt}
+    #printView h2{font-size:14pt; margin:18pt 0 6pt; border-bottom:2px solid #000}
+    #printView .pq{font-weight:bold; margin:12pt 0 3pt; break-after:avoid; max-width:none}
+    #printView .pa{white-space:pre-wrap; margin:0 0 6pt; padding:6pt 8pt; border:1px solid #888; border-radius:4pt; min-height:2.2em; max-width:none; break-inside:avoid}
+  }
+</style>
+</head>
+<body data-theme="cream">
+<div class="wrap">
+
+  <header>
+    <h1>Spent – Worksheet</h1>
+    <p class="muted">Think. Write. Use the word help if you need it.<br>
+    Short answers are OK. Full sentences are even better.</p>
+
+    <div class="namebox">
+      <label for="studentName"><b>Your name:</b></label>
+      <input id="studentName" type="text" autocomplete="name">
+    </div>
+
+    <div class="settings" role="group" aria-label="Page settings">
+      <div class="group">
+        <span class="lbl" id="sizeLbl">Text size</span>
+        <button class="btn" id="sizeDown" aria-label="Smaller text">A−</button>
+        <button class="btn" id="sizeUp" aria-label="Bigger text">A+</button>
+      </div>
+      <div class="group" role="group" aria-labelledby="bgLbl">
+        <span class="lbl" id="bgLbl">Background</span>
+        <button class="swatch" data-theme="cream" style="background:#FBF6E9" aria-label="Cream background" aria-pressed="true"></button>
+        <button class="swatch" data-theme="blue"  style="background:#E6F0FA" aria-label="Light blue background" aria-pressed="false"></button>
+        <button class="swatch" data-theme="green" style="background:#E8F3E4" aria-label="Light green background" aria-pressed="false"></button>
+        <button class="swatch" data-theme="peach" style="background:#FCEBDD" aria-label="Peach background" aria-pressed="false"></button>
+        <button class="swatch" data-theme="white" style="background:#FFFFFF" aria-label="White background" aria-pressed="false"></button>
+      </div>
+      <label class="check"><input type="checkbox" id="toggleNo"> <span>Show Norwegian help (norsk)</span></label>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Worksheet sections">
+    <button class="tab" role="tab" id="tab-before"  aria-controls="panel-before"  aria-selected="true">1. Before playing <span class="count" id="count-before"></span></button>
+    <button class="tab" role="tab" id="tab-after"   aria-controls="panel-after"   aria-selected="false" tabindex="-1">2. After playing <span class="count" id="count-after"></span></button>
+    <button class="tab" role="tab" id="tab-grammar" aria-controls="panel-grammar" aria-selected="false" tabindex="-1">3. Grammar: Adverbs</button>
+  </div>
+
+  <!-- ============ BEFORE ============ -->
+  <section class="panel" id="panel-before" role="tabpanel" aria-labelledby="tab-before">
+    <div class="note">
+      <p><b>Before you play:</b> Do not look for the answers. Write what <b>you</b> think.</p>
+      <p>Tap a word to put it in your answer. There is no wrong answer here.</p>
+    </div>
+    <div id="before-list"></div>
+    <div class="note">
+      <p><b>Now play the game Spent.</b> You can find the link on Teams.</p>
+      <p>Do not write while you play. Just play and think. When you finish, go to <b>2. After playing</b>.</p>
+      <p><button class="btn primary" data-goto="after">Go to “After playing” →</button></p>
+    </div>
+  </section>
+
+  <!-- ============ AFTER ============ -->
+  <section class="panel" id="panel-after" role="tabpanel" aria-labelledby="tab-after" hidden>
+    <div class="note">
+      <p><b>After you play:</b> Answer the questions about the game and about Norway.</p>
+      <p>Tap a word to put it in your answer.</p>
+    </div>
+    <div id="after-list"></div>
+  </section>
+
+  <!-- ============ GRAMMAR ============ -->
+  <section class="panel" id="panel-grammar" role="tabpanel" aria-labelledby="tab-grammar" hidden>
+
+    <h2>What is an adverb?</h2>
+    <p>An <b>adverb</b> tells us <b>how</b>, <b>when</b> or <b>where</b> something happens. It gives more information about a verb.</p>
+    <p>Many adverbs end in <b class="end">-ly</b>.</p>
+    <div class="ex">
+      <p>She works <b>slowly</b>. <span class="muted">(How does she work? Slowly.)</span></p>
+      <p>He arrived <b>late</b>. <span class="muted">(When did he arrive? Late.)</span></p>
+    </div>
+
+    <h2>The three forms</h2>
+    <div class="rule">
+      <h3>1. Positive</h3>
+      <p>We do not compare. We just say how.</p>
+      <div class="ex"><p>Ola drives <b>carefully</b>.</p></div>
+    </div>
+    <div class="rule">
+      <h3>2. Comparative</h3>
+      <p>We compare <b>two</b> people or things. We often use the word <b>than</b>.</p>
+      <div class="ex"><p>Kari drives <b>more carefully than</b> Ola.</p></div>
+    </div>
+    <div class="rule">
+      <h3>3. Superlative</h3>
+      <p>We compare <b>three or more</b>. One is number 1. We use <b>the</b>.</p>
+      <div class="ex"><p>Per drives <b>the most carefully</b> of all the apprentices.</p></div>
+    </div>
+
+    <h2>How do we make them?</h2>
+    <h3>Short adverbs: add <b class="end">-er</b> and <b class="end">-est</b></h3>
+    <p class="muted">Short adverbs have one syllable, for example fast, hard, late. Also: early.</p>
+    <div class="tablewrap">
+      <table>
+        <caption>Short adverbs</caption>
+        <thead><tr><th scope="col">Positive</th><th scope="col">Comparative</th><th scope="col">Superlative</th></tr></thead>
+        <tbody>
+          <tr><td>fast</td><td>fast<b class="end">er</b></td><td>the fast<b class="end">est</b></td></tr>
+          <tr><td>hard</td><td>hard<b class="end">er</b></td><td>the hard<b class="end">est</b></td></tr>
+          <tr><td>late</td><td>late<b class="end">r</b></td><td>the late<b class="end">st</b></td></tr>
+          <tr><td>early</td><td>earl<b class="end">ier</b></td><td>the earl<b class="end">iest</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="ex">
+      <p>Sara works <b>fast</b>. Tom works <b>faster</b> than Sara. Eli works <b>the fastest</b> of all.</p>
+    </div>
+    <p class="muted small">Spelling tip: early → earlier. The <b>y</b> changes to <b>i</b>.</p>
+
+    <h3>Long adverbs: use <b class="end">more</b> and <b class="end">the most</b></h3>
+    <p class="muted">Long adverbs have two or more syllables. Most adverbs ending in -ly are long.</p>
+    <div class="tablewrap">
+      <table>
+        <caption>Long adverbs</caption>
+        <thead><tr><th scope="col">Positive</th><th scope="col">Comparative</th><th scope="col">Superlative</th></tr></thead>
+        <tbody>
+          <tr><td>slowly</td><td><b class="end">more</b> slowly</td><td>the <b class="end">most</b> slowly</td></tr>
+          <tr><td>quickly</td><td><b class="end">more</b> quickly</td><td>the <b class="end">most</b> quickly</td></tr>
+          <tr><td>carefully</td><td><b class="end">more</b> carefully</td><td>the <b class="end">most</b> carefully</td></tr>
+          <tr><td>often</td><td><b class="end">more</b> often</td><td>the <b class="end">most</b> often</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="ex">
+      <p>Ola drives <b>carefully</b>.</p>
+      <p>Kari drives <b>more carefully</b> than Ola.</p>
+      <p>Per drives <b>the most carefully</b> of all.</p>
+    </div>
+
+    <h2>Irregular adverbs</h2>
+    <p>These adverbs do <b>not</b> follow the rules. You must learn them by heart.</p>
+    <div class="tablewrap">
+      <table>
+        <caption>Irregular adverbs</caption>
+        <thead><tr><th scope="col">Positive</th><th scope="col">Comparative</th><th scope="col">Superlative</th><th scope="col">Example</th></tr></thead>
+        <tbody>
+          <tr><td>well</td><td>better</td><td>the best</td><td>He plays well. She plays better. I play the best.</td></tr>
+          <tr><td>badly</td><td>worse</td><td>the worst</td><td>I sing badly. You sing worse. He sings the worst.</td></tr>
+          <tr><td>much</td><td>more</td><td>the most</td><td>I like her much. I like him more.</td></tr>
+          <tr><td>little</td><td>less</td><td>the least</td><td>I sleep little. You sleep less.</td></tr>
+          <tr><td>far</td><td>further</td><td>the furthest</td><td>He lives far. She lives further. I live the furthest.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted small">You can also say <span>farther</span> and <span>the farthest</span>. It is the same.</p>
+
+    <div class="note">
+      <h3>Careful: good or well?</h3>
+      <p><b>good</b> describes a person or a thing: <span>She is a <b>good</b> singer.</span></p>
+      <p><b>well</b> describes a verb: <span>She sings <b>well</b>.</span></p>
+      <p>Same with <b>bad</b> and <b>badly</b>: <span>a bad day</span> – <span>He drives badly.</span></p>
+    </div>
+
+    <h2 id="practice">Practice: choose the correct form</h2>
+    <p>Tap the answer you think is right. If it is wrong, you get a hint and you can try again. No stress.</p>
+    <div id="quiz"></div>
+    <div class="score" role="status" aria-live="polite">
+      <span id="scoreText">Correct: 0 / 0</span>
+      <button class="btn" id="quizReset">Start again</button>
+    </div>
+  </section>
+
+  <div id="printView" aria-hidden="true"></div>
+
+  <!-- ============ SAVE ============ -->
+  <section class="noprint" aria-labelledby="saveHead" id="saveSection">
+    <h2 id="saveHead">Save your work</h2>
+    <p class="muted">Your answers are saved in this browser while you work, but save them before you close the page.</p>
+    <div class="card">
+      <h3>Save as a PDF</h3>
+      <ol>
+        <li>Tap the big button below.</li>
+        <li>A window opens. Next to <b>Printer</b> or <b>Destination</b>, choose <b>Save as PDF</b>.</li>
+        <li>Tap <b>Save</b>. The PDF goes to your Downloads folder.</li>
+        <li>Send the PDF to your teacher on Teams.</li>
+      </ol>
+      <p class="small muted">The PDF has your name and all your answers from “Before playing” and “After playing”. It does not have the word help or the grammar.</p>
+      <button class="btn primary" id="btnPdf">Save my answers as PDF</button>
+    </div>
+    <p>Other ways to save:</p>
+    <div class="savebar">
+      <button class="btn" id="btnDownload">Download as text (.txt)</button>
+      <button class="btn" id="btnCopy">Copy my answers</button>
+      <button class="btn" id="btnClear">Clear all answers</button>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- DATA ---------- */
+// words: [English, Norsk]
+const BEFORE = [
+  { id:"b1", num:"1", q:"What does it mean to be poor? Think about money, quality of life and social life.",
+    starters:["To be poor means …","People who are poor often cannot …"],
+    words:[["money","penger"],["rent","husleie"],["bills","regninger"],["afford","ha råd til"],["enough","nok"],["worry","bekymre seg"],["stress","stress"],["health","helse"],["friends","venner"],["lonely","ensom"],["opportunities","muligheter"],["quality of life","livskvalitet"],["basic needs","grunnleggende behov"]] },
+  { id:"b2", num:"2", q:"Why is there economic inequality in a society?",
+    help:"Inequality means that some people have much more money than other people.",
+    starters:["One reason is …","Another reason is …"],
+    words:[["education","utdanning"],["job","jobb"],["salary","lønn"],["unemployment","arbeidsledighet"],["family background","familiebakgrunn"],["inheritance","arv"],["luck","flaks"],["discrimination","diskriminering"],["taxes","skatt"],["expensive housing","dyre boliger"],["illness","sykdom"],["equal chances","like muligheter"]] },
+  { id:"b3", num:"3", q:"What is done to fight poverty in Norway?",
+    starters:["In Norway, people can get …","The state helps with …"],
+    words:[["welfare state","velferdsstat"],["NAV","NAV"],["taxes","skatt"],["benefits","stønader"],["free school","gratis skole"],["child benefit","barnetrygd"],["housing support","bostøtte"],["sick pay","sykepenger"],["public health care","offentlig helsetjeneste"],["unemployment benefit","dagpenger"],["pension","pensjon"],["help","hjelp"]] },
+  { id:"b4", num:"4", q:"How much responsibility does society have to take care of the people who have the least? Give reasons.",
+    starters:["I think society should … because …","In my opinion …"],
+    words:[["responsibility","ansvar"],["society","samfunn"],["government","regjering / staten"],["fair","rettferdig"],["unfair","urettferdig"],["together","sammen"],["duty","plikt"],["help","hjelpe"],["own choices","egne valg"],["work hard","jobbe hardt"],["equal rights","like rettigheter"],["should / should not","bør / bør ikke"]] },
+  { type:"info", html:
+    `<h2 style="margin-top:1.2em">Question 5: Two kinds of poverty</h2>
+     <p>Read the two ideas. Then think about the questions.</p>
+     <div class="defs">
+       <div class="def">
+         <span class="tag">Absolute poverty</span>
+         <p>A person does not have enough money for <b>basic needs</b>. Basic needs are food, clean water, a safe home, clothes and medicine.</p>
+         <p>It means the same in every country.</p>
+       </div>
+       <div class="def">
+         <span class="tag">Relative poverty</span>
+         <p>A person has <b>much less money than most people</b> in the same country. They can live, but they cannot take part in normal life.</p>
+         <p>For example: they cannot go to the cinema, join a sports team or buy a gift for a friend.</p>
+       </div>
+     </div>` },
+  { id:"b5a", num:"5a", q:"In your own words: What is the difference between absolute and relative poverty?",
+    starters:["Absolute poverty is when …","Relative poverty is when …"],
+    words:[["basic needs","grunnleggende behov"],["enough","nok"],["most people","de fleste"],["compared to","sammenlignet med"],["take part","delta"],["different from","forskjellig fra"],["the same in every country","likt i alle land"],["average","gjennomsnitt"]] },
+  { id:"b5b", num:"5b", q:"Which kind is more common in Norway? Why do you think so?",
+    starters:["I think … is more common in Norway because …"],
+    words:[["common","vanlig"],["rare","sjelden"],["welfare state","velferdsstat"],["rich country","rikt land"],["difference between rich and poor","forskjell mellom rike og fattige"],["homeless","hjemløs"],["afford","ha råd til"]] },
+  { id:"b5c", num:"5c", q:"Think of an example of relative poverty in Norway. What can a person not do?",
+    starters:["A person cannot …"],
+    words:[["birthday party","bursdagsfest"],["sports team","idrettslag"],["holiday","ferie"],["phone","mobil"],["clothes","klær"],["feel left out","føle seg utenfor"],["friends","venner"],["leisure activities","fritidsaktiviteter"]] }
+];
+
+const AFTER = [
+  { type:"section", text:"Your game" },
+  { id:"a1", num:"1", q:"Which job did you choose? Why?",
+    starters:["I chose … because …"],
+    words:[["job","jobb"],["pay","lønn"],["hours","timer"],["boss","sjef"],["schedule","arbeidstider"],["safe","trygg"],["good pay","god lønn"],["low pay","lav lønn"],["experience","erfaring"],["choose","velge"],["because","fordi"]] },
+  { id:"a2", num:"2", q:"What happened to you in the game?",
+    starters:["At the start of the game …","In the end …"],
+    words:[["money","penger"],["run out of","gå tom for"],["month","måned"],["days","dager"],["bills","regninger"],["lose","miste"],["lucky","heldig"],["unlucky","uheldig"],["at the end","til slutt"],["I made it","jeg klarte det"],["I did not make it","jeg klarte det ikke"]] },
+  { id:"a3", num:"3", q:"What choices did you make during the game? How did it go?",
+    starters:["I decided to … and then …"],
+    words:[["choice","valg"],["decide","bestemme"],["result","resultat"],["mistake","feil"],["plan","plan"],["it worked out","det gikk bra"],["it went wrong","det gikk galt"],["save money","spare penger"],["spend money","bruke penger"],["help","hjelp"]] },
+  { id:"a4", num:"4", q:"Write down the hardest choices you had to make. (Up to five. Use one line for each.)",
+    words:[["health","helse"],["children","barn"],["rent","husleie"],["food","mat"],["bills","regninger"],["work","jobb"],["ask for help","be om hjelp"],["no good choice","ingen gode valg"]] },
+  { id:"a5", num:"5", q:"What made these choices difficult?",
+    starters:["It was difficult because …"],
+    words:[["difficult","vanskelig"],["pressure","press"],["not enough money","ikke nok penger"],["no time","ingen tid"],["afraid","redd"],["guilty","skyldig"],["both are important","begge deler er viktig"],["now or later","nå eller senere"],["something bad can happen","noe ille kan skje"]] },
+  { id:"a6", num:"6", q:"Did you agree in your group? If not, how did you decide?", optional:"Only if you played in a group",
+    help:"If you played alone, write: I played alone.",
+    starters:["In our group we …","We did not agree about …"],
+    words:[["agree","være enig"],["disagree","være uenig"],["discuss","diskutere"],["vote","stemme"],["listen","lytte"],["compromise","kompromiss"],["majority","flertall"],["one person decided","én person bestemte"]] },
+
+  { type:"section", text:"Think about it" },
+  { id:"a7", num:"7", q:"Would you make the same choices in real life? Why or why not?",
+    starters:["In real life I would …"],
+    words:[["real life","virkeligheten"],["just a game","bare et spill"],["real consequences","virkelige konsekvenser"],["pressure","press"],["family","familie"],["more careful","mer forsiktig"],["the same","det samme"],["different","annerledes"]] },
+  { id:"a8", num:"8", q:"If you played again, what would you do differently? Why?",
+    starters:["Next time I would … because …"],
+    words:[["differently","annerledes"],["next time","neste gang"],["change","endre"],["save","spare"],["ask for help","be om hjelp"],["choose another job","velge en annen jobb"],["learn","lære"],["mistake","feil"]] },
+
+  { type:"section", text:"Spent and Norway" },
+  { id:"a9", num:"9", q:"Which events in the game could also happen in Norway? Why?",
+    starters:["This could happen in Norway because …"],
+    words:[["bills","regninger"],["illness","sykdom"],["lose a job","miste jobben"],["unexpected cost","uventet utgift"],["expensive","dyrt"],["rent","husleie"],["the same in Norway","likt i Norge"]] },
+  { id:"a10", num:"10", q:"What is different in Spent compared to Norway?",
+    starters:["In Spent …, but in Norway …"],
+    words:[["different","annerledes"],["compared to","sammenlignet med"],["in the USA","i USA"],["health insurance","helseforsikring"],["free school","gratis skole"],["public health care","offentlig helsetjeneste"],["NAV","NAV"],["benefits","stønader"],["but in Norway","men i Norge"],["while","mens"]] },
+  { id:"a11", num:"11", q:"Is this what it is like to be poor in Norway too? Why or why not?",
+    starters:["I think it is … because …"],
+    words:[["similar","lik"],["different","annerledes"],["relative poverty","relativ fattigdom"],["absolute poverty","absolutt fattigdom"],["welfare state","velferdsstat"],["social life","sosialt liv"],["take part","delta"],["feel left out","føle seg utenfor"]] },
+  { id:"a12", num:"12", q:"What do the makers of the game want to tell us?",
+    starters:["The makers want us to …"],
+    words:[["message","budskap"],["show","vise"],["understand","forstå"],["make us think","få oss til å tenke"],["judge","dømme"],["easy to judge","lett å dømme"],["no easy answers","ingen enkle svar"],["prejudice","fordom"],["change our opinion","endre mening"]] },
+  { id:"a13", num:"13", q:"Whose job is it to take care of people who have a hard time?",
+    starters:["I think it is … job because …"],
+    words:[["the state","staten"],["society","samfunnet"],["family","familien"],["friends","venner"],["charity","veldedighet"],["volunteers","frivillige"],["the person","den enkelte"],["employers","arbeidsgivere"],["shared responsibility","delt ansvar"],["together","sammen"]] },
+  { id:"a14", num:"14", q:"What does Norway do to help in situations like the ones in the game?",
+    help:"Ideas: welfare state, free school, NAV.",
+    starters:["In Norway, … helps people who …"],
+    words:[["welfare state","velferdsstat"],["free school","gratis skole"],["NAV","NAV"],["benefits","stønader"],["child benefit","barnetrygd"],["housing support","bostøtte"],["sick pay","sykepenger"],["unemployment benefit","dagpenger"],["public health care","offentlig helsetjeneste"],["financial social help","økonomisk sosialhjelp"],["taxes","skatt"]] }
+];
+
+const QUIZ = [
+  { s:"Anna and her brother have a race. Anna runs ___ than her brother.",
+    o:["fast","faster","the fastest"], a:1,
+    hint:"Look at the word “than”. We compare two people.",
+    why:"“Than” means we compare two people. Short adverb: fast + er = faster." },
+  { s:"There are ten apprentices. Jonas works ___ of all.",
+    o:["hard","harder","the hardest"], a:2,
+    hint:"“Of all” means the whole group. Jonas is number 1 in a group of ten.",
+    why:"We compare one person with a group. Superlative: the + hard + est = the hardest." },
+  { s:"Please drive ___ in the snow. It is dangerous.",
+    o:["careful","carefully","more careful"], a:1,
+    hint:"“Drive” is a verb. We need an adverb. We do not compare here.",
+    why:"An adverb describes a verb. careful (adjective) → carefully (adverb). Positive form." },
+  { s:"My brother plays the guitar very ___.",
+    o:["good","well","best"], a:1,
+    hint:"“Plays” is a verb. We need an adverb.",
+    why:"The adverb of “good” is “well”. He plays well." },
+  { s:"I cooked badly on Monday. On Tuesday I cooked even ___.",
+    o:["badly","worse","the worst"], a:1,
+    hint:"We compare two days. “Badly” is irregular.",
+    why:"badly – worse – worst. Two days = comparative: worse." },
+  { s:"Of all the apprentices, Mia arrives ___.",
+    o:["early","earlier","the earliest"], a:2,
+    hint:"“Of all the apprentices” = a group. Mia is number 1.",
+    why:"Superlative: early → the earliest (the y changes to i)." },
+  { s:"I get up ___ on Mondays than on Sundays.",
+    o:["early","earlier","the earliest"], a:1,
+    hint:"Look at “than”. We compare Mondays and Sundays.",
+    why:"“Than” = comparative. early → earlier." },
+  { s:"Of all my friends, Tom lives ___ from school.",
+    o:["far","further","the furthest"], a:2,
+    hint:"“Of all my friends” = a group. “Far” is irregular.",
+    why:"far – further – the furthest. A group = superlative." },
+  { s:"In the game Spent, you must use your money ___.",
+    o:["wise","wisely","wiser"], a:1,
+    hint:"“Use” is a verb. We need an adverb. Many adverbs end in -ly.",
+    why:"wise (adjective) → wisely (adverb)." },
+  { s:"My new phone works ___ than my old phone.",
+    o:["well","better","the best"], a:1,
+    hint:"Look at “than”. “Well” is irregular.",
+    why:"well – better – best. “Than” = two things = better." },
+  { s:"At the end of The Hate U Give, Starr speaks ___ than at the start.",
+    o:["confidently","more confidently","the most confidently"], a:1,
+    hint:"Look at “than”. “Confidently” is a long adverb.",
+    why:"Long adverb + “than” = more + adverb: more confidently." },
+  { s:"I visit my grandmother ___ than my cousin does.",
+    o:["often","more often","the most often"], a:1,
+    hint:"Look at “than”. We compare two people.",
+    why:"“Often” uses more / the most. Two people = more often." }
+];
+
+/* ---------- STORAGE ---------- */
+const KEY = "spent_worksheet_v1";
+let state = { name:"", answers:{}, scale:1, theme:"cream", showNo:false };
+function load(){ try{ const raw = localStorage.getItem(KEY); if(raw){ Object.assign(state, JSON.parse(raw)); } }catch(e){} }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+load();
+
+/* ---------- HELPERS ---------- */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+function el(tag, attrs={}, ...kids){
+  const n = document.createElement(tag);
+  for(const k in attrs){
+    if(k==="class") n.className = attrs[k];
+    else if(k==="text") n.textContent = attrs[k];
+    else n.setAttribute(k, attrs[k]);
+  }
+  kids.forEach(c => n.append(c));
+  return n;
+}
+function grow(ta){ ta.style.height="auto"; ta.style.height = Math.max(ta.scrollHeight+4, 0) + "px"; }
+
+function insertAtCaret(ta, text){
+  const v = ta.value;
+  let [s,e] = ta._pos || [v.length, v.length];
+  if(s>v.length) s=e=v.length;
+  const before = v.slice(0,s), after = v.slice(e);
+  const needSpace = before.length>0 && !/\s$/.test(before);
+  const ins = (needSpace ? " " : "") + text + " ";
+  ta.value = before + ins + after;
+  const pos = (before + ins).length;
+  ta._pos = [pos,pos];
+  ta.focus();
+  try{ ta.setSelectionRange(pos,pos); }catch(e){}
+  ta.dispatchEvent(new Event("input",{bubbles:true}));
+}
+
+/* ---------- BUILD QUESTIONS ---------- */
+function buildList(data, container){
+  data.forEach(item=>{
+    if(item.type==="section"){
+      container.append(el("div",{class:"sectionhead", role:"heading", "aria-level":"2", text:item.text}));
+      return;
+    }
+    if(item.type==="info"){
+      const d = el("div"); d.innerHTML = item.html; container.append(d); return;
+    }
+    const card = el("div",{class:"card"});
+    const head = el("div",{class:"qhead"});
+    head.append(el("div",{class:"num","aria-hidden":"true",text:item.num}));
+    const lab = el("label",{for:"ta-"+item.id, class:"qtext"});
+    lab.append(document.createTextNode(item.q));
+    if(item.optional){ lab.append(el("span",{class:"optional",text:item.optional})); }
+    head.append(lab);
+    card.append(head);
+    if(item.help) card.append(el("p",{class:"help",text:item.help}));
+
+    const ta = el("textarea",{id:"ta-"+item.id, "data-id":item.id, rows:"4", spellcheck:"true", autocomplete:"off"});
+    ta.value = state.answers[item.id] || "";
+    ta.addEventListener("input",()=>{ state.answers[item.id]=ta.value; save(); grow(ta); updateCounts(); });
+    ["blur","keyup","click","select"].forEach(ev=>ta.addEventListener(ev,()=>{ ta._pos=[ta.selectionStart, ta.selectionEnd]; }));
+    card.append(ta);
+
+    if(item.starters && item.starters.length){
+      card.append(el("div",{class:"chiplabel",text:"Start your answer with:"}));
+      const row = el("div",{class:"chips"});
+      item.starters.forEach(t=>{
+        const b = el("button",{class:"chip starter", type:"button", text:t});
+        b.addEventListener("click",()=>insertAtCaret(ta, t.replace(/\s*…\s*$/,"").trim()));
+        row.append(b);
+      });
+      card.append(row);
+    }
+    if(item.words && item.words.length){
+      card.append(el("div",{class:"chiplabel",text:"Word help (tap a word):"}));
+      const row = el("div",{class:"chips"});
+      item.words.forEach(([en,no])=>{
+        const b = el("button",{class:"chip", type:"button"});
+        b.append(el("span",{class:"en",text:en}));
+        b.append(el("span",{class:"no",text:no}));
+        b.addEventListener("click",()=>insertAtCaret(ta, en));
+        row.append(b);
+      });
+      card.append(row);
+    }
+    container.append(card);
+  });
+}
+buildList(BEFORE, $("#before-list"));
+buildList(AFTER,  $("#after-list"));
+$$("textarea").forEach(grow);
+
+/* ---------- COUNTS ---------- */
+function countFor(panelId){
+  const tas = $$("textarea", $("#"+panelId));
+  const done = tas.filter(t=>t.value.trim().length>0).length;
+  return done + "/" + tas.length;
+}
+function updateCounts(){
+  $("#count-before").textContent = "(" + countFor("panel-before") + ")";
+  $("#count-after").textContent  = "(" + countFor("panel-after") + ")";
+}
+updateCounts();
+
+/* ---------- TABS ---------- */
+const tabs = $$(".tab");
+function showTab(name, focus){
+  tabs.forEach(t=>{
+    const on = t.id==="tab-"+name;
+    t.setAttribute("aria-selected", on);
+    t.tabIndex = on ? 0 : -1;
+    $("#"+t.getAttribute("aria-controls")).hidden = !on;
+    if(on && focus) t.focus();
+  });
+  $("#saveSection").style.display = (name==="grammar") ? "none" : "";
+  window.scrollTo({top:0});
+  $$("textarea").forEach(grow);
+}
+tabs.forEach((t,i)=>{
+  t.addEventListener("click",()=>showTab(t.id.replace("tab-","")));
+  t.addEventListener("keydown",e=>{
+    let j=null;
+    if(e.key==="ArrowRight") j=(i+1)%tabs.length;
+    if(e.key==="ArrowLeft")  j=(i-1+tabs.length)%tabs.length;
+    if(j!==null){ e.preventDefault(); showTab(tabs[j].id.replace("tab-",""), true); }
+  });
+});
+$$("[data-goto]").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.goto)));
+
+/* ---------- SETTINGS ---------- */
+function applySettings(){
+  document.documentElement.style.setProperty("--scale", state.scale);
+  document.body.dataset.theme = state.theme;
+  document.body.classList.toggle("show-no", !!state.showNo);
+  $("#toggleNo").checked = !!state.showNo;
+  $$(".swatch").forEach(s=>s.setAttribute("aria-pressed", s.dataset.theme===state.theme));
+  $$("textarea").forEach(grow);
+}
+$("#sizeUp").addEventListener("click",()=>{ state.scale=Math.min(1.5, +(state.scale+0.1).toFixed(2)); save(); applySettings(); });
+$("#sizeDown").addEventListener("click",()=>{ state.scale=Math.max(0.9, +(state.scale-0.1).toFixed(2)); save(); applySettings(); });
+$$(".swatch").forEach(s=>s.addEventListener("click",()=>{ state.theme=s.dataset.theme; save(); applySettings(); }));
+$("#toggleNo").addEventListener("change",e=>{ state.showNo=e.target.checked; save(); applySettings(); });
+const nameInput = $("#studentName");
+nameInput.value = state.name || "";
+nameInput.addEventListener("input",()=>{ state.name = nameInput.value; save(); });
+applySettings();
+
+/* ---------- QUIZ ---------- */
+let solved = 0;
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function buildQuiz(){
+  const box = $("#quiz"); box.innerHTML=""; solved=0; updateScore();
+  QUIZ.forEach((q,i)=>{
+    const card = el("div",{class:"card"});
+    const head = el("div",{class:"qhead"});
+    head.append(el("div",{class:"num","aria-hidden":"true",text:String(i+1)}));
+    const p = el("p",{class:"qs"});
+    const parts = q.s.split("___");
+    const blank = el("span",{class:"blank", "aria-label":"blank"}, "     ");
+    p.append(parts[0], blank, parts[1]);
+    head.append(p);
+    card.append(head);
+    const opts = el("div",{class:"opts", role:"group", "aria-label":"Choose an answer"});
+    const fb = el("p",{class:"fb", role:"status", "aria-live":"polite"});
+    shuffle(q.o.map((t,idx)=>({t,ok:idx===q.a}))).forEach(o=>{
+      const b = el("button",{class:"opt", type:"button", text:o.t});
+      b.addEventListener("click",()=>{
+        if(o.ok){
+          b.classList.add("right");
+          $$(".opt",opts).forEach(x=>x.disabled=true);
+          blank.textContent = o.t; blank.classList.add("filled");
+          fb.className="fb ok"; fb.textContent = "✔ Correct! " + q.why;
+          solved++; updateScore();
+        }else{
+          b.classList.add("wrong"); b.disabled=true;
+          fb.className="fb no"; fb.textContent = "✘ Not this one. Hint: " + q.hint;
+        }
+      });
+      opts.append(b);
+    });
+    card.append(opts, fb);
+    box.append(card);
+  });
+}
+function updateScore(){
+  $("#scoreText").textContent = "Correct: " + solved + " / " + QUIZ.length + (solved===QUIZ.length ? "  – Well done!" : "");
+}
+$("#quizReset").addEventListener("click",()=>{ buildQuiz(); $("#practice").scrollIntoView(); });
+buildQuiz();
+
+/* ---------- SAVE / COPY / PRINT ---------- */
+function flat(data){ return data.filter(i=>i.id); }
+function buildText(){
+  const nl="\r\n";
+  let out = "Spent – Worksheet" + nl;
+  out += "Name: " + (state.name||"") + nl + nl;
+  function block(title, data){
+    out += "=== " + title + " ===" + nl + nl;
+    flat(data).forEach(i=>{
+      out += i.num + ". " + i.q + nl;
+      out += (state.answers[i.id]||"").trim().split(/\r?\n/).join(nl) + nl + nl;
+    });
+  }
+  block("BEFORE PLAYING", BEFORE);
+  block("AFTER PLAYING", AFTER);
+  return out;
+}
+function say(msg){ const s=$("#status"); s.textContent=msg; clearTimeout(say._t); say._t=setTimeout(()=>{s.textContent="";},6000); }
+
+$("#btnDownload").addEventListener("click",()=>{
+  const blob = new Blob(["﻿"+buildText()],{type:"text/plain;charset=utf-8"});
+  const safe = (state.name||"student").replace(/[^\wæøåÆØÅ\-]+/g,"_");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "Spent-worksheet-"+safe+".txt";
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  say("Done. Check your Downloads folder.");
+});
+$("#btnCopy").addEventListener("click",async()=>{
+  const text = buildText();
+  try{
+    await navigator.clipboard.writeText(text);
+    say("Copied! Now paste it in a document or in Teams.");
+  }catch(e){
+    const t = document.createElement("textarea"); t.value=text; document.body.append(t); t.select();
+    let ok=false; try{ ok=document.execCommand("copy"); }catch(_){}
+    t.remove();
+    say(ok ? "Copied! Now paste it in a document or in Teams." : "Could not copy. Please use the Download button.");
+  }
+});
+function buildPrintView(){
+  const pv=$("#printView"); pv.innerHTML="";
+  pv.append(el("h1",{text:"Spent – Worksheet"}));
+  pv.append(el("p",{class:"pq",text:"Name: "+(state.name||"")}));
+  function block(title,data){
+    pv.append(el("h2",{text:title}));
+    flat(data).forEach(i=>{
+      pv.append(el("p",{class:"pq",text:i.num+". "+i.q}));
+      pv.append(el("div",{class:"pa",text:(state.answers[i.id]||"").trim()}));
+    });
+  }
+  block("Before playing",BEFORE);
+  block("After playing",AFTER);
+}
+window.addEventListener("beforeprint",buildPrintView);
+$("#btnPdf").addEventListener("click",()=>{ buildPrintView(); window.print(); });
+
+let clearArmed=false;
+$("#btnClear").addEventListener("click",function(){
+  if(!clearArmed){
+    clearArmed=true; this.textContent="Click again to delete everything";
+    setTimeout(()=>{ clearArmed=false; this.textContent="Clear all answers"; },5000);
+    return;
+  }
+  clearArmed=false; this.textContent="Clear all answers";
+  state.answers={}; save();
+  $$("textarea").forEach(t=>{ t.value=""; grow(t); });
+  updateCounts(); say("All answers are deleted.");
+});
+
+})();
+</script>
+</body>
+</html>
